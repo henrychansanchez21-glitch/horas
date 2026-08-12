@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control de Horas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .tienda-selector {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #2196f3;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .input-tienda-main {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-tienda-main:focus {
+            outline: none;
+            border-color: #2196f3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        .btn-seleccionar {
+            padding: 12px 20px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-seleccionar:hover {
+            background: #1976d2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .tiendas-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .tienda-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tienda-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tienda-card.active {
+            border-color: #667eea;
+            background: #f8f9ff;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            border-width: 3px;
+        }
+
+        .tienda-card-nombre {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tienda-card-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .tienda-card-stat {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .tienda-card-stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .tienda-card-stat-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .resumen-global {
+            background: #f0f4ff;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .resumen-global-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e5ff;
+            font-size: 15px;
+        }
+
+        .resumen-global-item:last-child {
+            border-bottom: none;
+        }
+
+        .resumen-global-tienda {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .resumen-global-valor {
+            font-weight: 700;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .total-extras-container {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe8a8 100%);
+            border-radius: 10px;
+            padding: 30px;
+            border-left: 6px solid #ff9800;
+            border: 2px solid #ffc107;
+            margin-top: 20px;
+        }
+
+        .total-extras-box {
+            text-align: center;
+        }
+
+        .total-extras-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .total-extras-valor {
+            font-size: 48px;
+            font-weight: 900;
+            color: #d39e00;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .acciones-globales {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-descargar-global {
+            flex: 1;
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-descargar-global:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        .btn-limpiar-global {
+            flex: 1;
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-limpiar-global:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-tienda {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-tienda:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-horarios {
+            background: #fff8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .form-grupo {
+            margin-bottom: 15px;
+        }
+
+        .form-grupo:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-grupo label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .input-hora {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-hora:focus {
+            outline: none;
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.1);
+        }
+
+        .btn-agregar {
+            width: 100%;
+            padding: 12px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-agregar:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.trabajando {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.libre {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-entrada {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-entrada:hover:not(:disabled) {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-salida {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-salida:hover:not(:disabled) {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .time-display {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 18px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .registro-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .registro-item {
+            background: white;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .registro-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .registro-time {
+            font-weight: 600;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+        }
+
+        .registro-tipo {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tipo-entrada {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .tipo-salida {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .registro-duracion {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-limpiar {
+            flex: 1;
+            background: #6c757d;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-limpiar:hover {
+            background: #5a6268;
+        }
+
+        .btn-descargar {
+            flex: 1;
+            background: #007bff;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-descargar:hover {
+            background: #0056b3;
+        }
+
+        .resumen {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #007bff;
+        }
+
+        .resumen-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .resumen-item:last-child {
+            margin-bottom: 0;
+            font-weight: 700;
+            font-size: 16px;
+            border-top: 1px solid #b3d9ff;
+            padding-top: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            button {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .time-display {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⏱️ Control de Horas por Tienda</h1>
+
+        <div class="tienda-selector">
+            <input type="text" id="nombreTienda" placeholder="Nombre de la tienda" class="input-tienda-main">
+            <button onclick="crearOSeleccionarTienda()" class="btn-seleccionar">➕ Agregar/Seleccionar Tienda</button>
+        </div>
+
+        <div id="tiendaActiva" style="display: none;">
+            <div class="info-panel">
+                <div class="info-row">
+                    <span class="info-label">Tienda Actual:</span>
+                    <span class="info-value" id="tiendaActualNombre">--</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Hora actual:</span>
+                    <span class="info-value" id="horaActual">--:--:--</span>
+                </div>
+            </div>
+
+            <div class="form-horarios">
+                <div class="form-grupo">
+                    <label for="horaEntrada">Hora de Entrada:</label>
+                    <input type="time" id="horaEntrada" class="input-hora">
+                </div>
+                <div class="form-grupo">
+                    <label for="horaSalida">Hora de Salida:</label>
+                    <input type="time" id="horaSalida" class="input-hora">
+                </div>
+                <button onclick="agregarRegistroManual()" class="btn-agregar">➕ Agregar Registro</button>
+            </div>
+
+            <div class="time-display" id="tiempoTranscurrido">00:00:00</div>
+
+            <div class="button-group">
+                <button class="btn-entrada" id="btnEntrada" onclick="registrarEntrada()">🔵 Entrada Rápida</button>
+                <button class="btn-salida" id="btnSalida" onclick="registrarSalida()" disabled>🔴 Salida Rápida</button>
+            </div>
+
+            <h2>Registros - <span id="tiendaNombreRegistros">--</span></h2>
+            <div class="registro-list" id="registroList">
+                <div class="empty-message">No hay registros aún</div>
+            </div>
+
+            <div class="resumen" id="resumen" style="display: none;">
+                <div class="resumen-item">
+                    <span>Jornadas completadas:</span>
+                    <span id="jornadasCompletadas">0</span>
+                </div>
+                <div class="resumen-item">
+                    <span>Total horas trabajadas:</span>
+                    <span id="totalHoras">0:00</span>
+                </div>
+                <div class="resumen-item">
+                    <span>Horas normales (10h/día):</span>
+                    <span id="horasNormales">0:00</span>
+                </div>
+                <div class="resumen-item" style="background: #fff3cd; margin: -15px; padding: 15px; border-radius: 0 0 8px 8px; border-top: 2px solid #ffc107;">
+                    <span style="color: #856404; font-weight: 700;">Horas Extras:</span>
+                    <span id="horasExtras" style="color: #d39e00; font-weight: 700;">0:00</span>
+                </div>
+            </div>
+
+            <div class="acciones">
+                <button class="btn-descargar" onclick="descargarReporte()">📥 Descargar</button>
+                <button class="btn-limpiar" onclick="limpiarRegistros()">🗑️ Limpiar</button>
+            </div>
+        </div>
+
+        <div id="seccionResumenGlobal" style="display: none;">
+            <h2>Resumen Total de Tiendas</h2>
+            <div id="resumenGlobal" class="resumen-global"></div>
+
+            <h2>Total de Horas Extras - Todas las Tiendas</h2>
+            <div class="total-extras-container">
+                <div class="total-extras-box">
+                    <div class="total-extras-label">Horas Extras Totales</div>
+                    <div class="total-extras-valor" id="totalExtrasGlobal">0:00</div>
+                </div>
+            </div>
+
+            <div class="acciones-globales">
+                <button class="btn-descargar-global" onclick="descargarReporteGlobal()">📥 Descargar Reporte Global</button>
+                <button class="btn-limpiar-global" onclick="limpiarTodoRegistros()">🗑️ Borrar Todo</button>
+            </div>
+        </div>
+
+        <div id="listaTiendas" style="display: none;">
+            <h2>Tiendas Registradas</h2>
+            <div id="tiendasList" class="tiendas-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_BASE = 'controlHoras_tienda_';
+        const TIENDAS_KEY = 'tiendas_' + new Date().toISOString().split('T')[0];
+        const HORAS_POR_DIA = 10;
+
+        let tiendas = {};
+        let tiendaActual = null;
+        let tiempoInicio = null;
+        let intervaloTiempo = null;
+
+        // Inicializar
+        function init() {
+            cargarTiendas();
+            actualizarHoraActual();
+            setInterval(actualizarHoraActual, 1000);
+            actualizarUITiendas();
+        }
+
+        function cargarTiendas() {
+            const tiendAsGuardadas = localStorage.getItem(TIENDAS_KEY);
+            if (tiendAsGuardadas) {
+                tiendas = JSON.parse(tiendAsGuardadas);
+                for (let nombre in tiendas) {
+                    if (!tiendas[nombre].registros) {
+                        tiendas[nombre].registros = [];
+                    }
+                }
+            }
+        }
+
+        function guardarTiendas() {
+            localStorage.setItem(TIENDAS_KEY, JSON.stringify(tiendas));
+        }
+
+        function crearOSeleccionarTienda() {
+            const nombre = document.getElementById('nombreTienda').value.trim();
+            if (!nombre) {
+                alert('Por favor, ingresa el nombre de la tienda');
+                return;
+            }
+
+            if (!tiendas[nombre]) {
+                tiendas[nombre] = {
+                    nombre: nombre,
+                    registros: [],
+                    creada: new Date().toISOString()
+                };
+            }
+
+            tiendaActual = nombre;
+            guardarTiendas();
+            document.getElementById('nombreTienda').value = '';
+            actualizarUITiendas();
+        }
+
+        function seleccionarTienda(nombre) {
+            tiendaActual = nombre;
+            actualizarUITiendas();
+        }
+
+        function actualizarUITiendas() {
+            const tiendaActivaDiv = document.getElementById('tiendaActiva');
+            const listaTiendasDiv = document.getElementById('listaTiendas');
+            const seccionResumenDiv = document.getElementById('seccionResumenGlobal');
+
+            if (tiendaActual) {
+                // Mostrar tienda activa
+                tiendaActivaDiv.style.display = 'block';
+                document.getElementById('tiendaActualNombre').textContent = tiendaActual;
+                document.getElementById('tiendaNombreRegistros').textContent = tiendaActual;
+                actualizarRegistroList();
+                actualizarResumen();
+
+                // Verificar si hay entrada rápida en progreso
+                const registrosTienda = tiendas[tiendaActual].registros;
+                if (registrosTienda.length > 0 && registrosTienda[registrosTienda.length - 1].tipo === 'entrada' && !registrosTienda[registrosTienda.length - 1].manual) {
+                    tiempoInicio = new Date(registrosTienda[registrosTienda.length - 1].timestamp);
+                    iniciarCronometro();
+                }
+            } else {
+                tiendaActivaDiv.style.display = 'none';
+            }
+
+            // Mostrar lista de tiendas
+            if (Object.keys(tiendas).length > 0) {
+                listaTiendasDiv.style.display = 'block';
+                seccionResumenDiv.style.display = 'block';
+                actualizarListaTiendas();
+                actualizarResumenGlobal();
+            } else {
+                listaTiendasDiv.style.display = 'none';
+                seccionResumenDiv.style.display = 'none';
+            }
+        }
+
+        function actualizarListaTiendas() {
+            const lista = document.getElementById('tiendasList');
+            let html = '';
+
+            for (let nombre in tiendas) {
+                const tienda = tiendas[nombre];
+                const estadoClase = tiendaActual === nombre ? 'active' : '';
+                
+                // Calcular estadísticas
+                let totalMinutos = 0;
+                let jornadas = 0;
+
+                for (let i = 0; i < tienda.registros.length - 1; i += 2) {
+                    if (tienda.registros[i].tipo === 'entrada' && tienda.registros[i + 1]?.tipo === 'salida') {
+                        const entrada = new Date(tienda.registros[i].timestamp);
+                        const salida = new Date(tienda.registros[i + 1].timestamp);
+                        totalMinutos += (salida - entrada) / 60000;
+                        jornadas++;
+                    }
+                }
+
+                const horas = Math.floor(totalMinutos / 60);
+                const minutos = Math.floor(totalMinutos % 60);
+                const horasExtras = Math.max(0, totalMinutos - (jornadas * HORAS_POR_DIA * 60));
+                const horasExt = Math.floor(horasExtras / 60);
+                const minutosExt = Math.floor(horasExtras % 60);
+
+                html += `
+                    <div class="tienda-card ${estadoClase}" onclick="seleccionarTienda('${nombre}')">
+                        <div class="tienda-card-nombre">${nombre}</div>
+                        <div class="tienda-card-stats">
+                            <div class="tienda-card-stat">
+                                <div class="tienda-card-stat-label">Jornadas</div>
+                                <div class="tienda-card-stat-value">${jornadas}</div>
+                            </div>
+                            <div class="tienda-card-stat">
+                                <div class="tienda-card-stat-label">Total Horas</div>
+                                <div class="tienda-card-stat-value">${horas}:${String(minutos).padStart(2, '0')}</div>
+                            </div>
+                            <div class="tienda-card-stat">
+                                <div class="tienda-card-stat-label">Registros</div>
+                                <div class="tienda-card-stat-value">${tienda.registros.length}</div>
+                            </div>
+                            <div class="tienda-card-stat">
+                                <div class="tienda-card-stat-label">Extras</div>
+                                <div class="tienda-card-stat-value" style="color: #ff9800;">${horasExt}:${String(minutosExt).padStart(2, '0')}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            lista.innerHTML = html;
+        }
+
+        function actualizarResumenGlobal() {
+            const resumenDiv = document.getElementById('resumenGlobal');
+            let html = '';
+            let totalExtrasGlobalMinutos = 0;
+
+            for (let nombre in tiendas) {
+                const tienda = tiendas[nombre];
+                let totalMinutos = 0;
+                let jornadas = 0;
+
+                for (let i = 0; i < tienda.registros.length - 1; i += 2) {
+                    if (tienda.registros[i].tipo === 'entrada' && tienda.registros[i + 1]?.tipo === 'salida') {
+                        const entrada = new Date(tienda.registros[i].timestamp);
+                        const salida = new Date(tienda.registros[i + 1].timestamp);
+                        totalMinutos += (salida - entrada) / 60000;
+                        jornadas++;
+                    }
+                }
+
+                const horas = Math.floor(totalMinutos / 60);
+                const minutos = Math.floor(totalMinutos % 60);
+                const horasExtras = Math.max(0, totalMinutos - (jornadas * HORAS_POR_DIA * 60));
+                const horasExt = Math.floor(horasExtras / 60);
+                const minutosExt = Math.floor(horasExtras % 60);
+
+                // Sumar al total global de extras
+                totalExtrasGlobalMinutos += horasExtras;
+
+                html += `
+                    <div class="resumen-global-item">
+                        <div>
+                            <div class="resumen-global-tienda">${nombre}</div>
+                            <div style="font-size: 12px; color: #999;">Jornadas: ${jornadas} | Extras: ${horasExt}h ${minutosExt}min</div>
+                        </div>
+                        <div class="resumen-global-valor">${horas}:${String(minutos).padStart(2, '0')}</div>
+                    </div>
+                `;
+            }
+
+            resumenDiv.innerHTML = html;
+
+            // Calcular y mostrar total de extras
+            const horasExtrasGlobal = Math.floor(totalExtrasGlobalMinutos / 60);
+            const minutosExtrasGlobal = Math.floor(totalExtrasGlobalMinutos % 60);
+            document.getElementById('totalExtrasGlobal').textContent = `${horasExtrasGlobal}:${String(minutosExtrasGlobal).padStart(2, '0')}`;
+        }
+
+        function actualizarHoraActual() {
+            const ahora = new Date();
+            const horas = String(ahora.getHours()).padStart(2, '0');
+            const minutos = String(ahora.getMinutes()).padStart(2, '0');
+            const segundos = String(ahora.getSeconds()).padStart(2, '0');
+            document.getElementById('horaActual').textContent = `${horas}:${minutos}:${segundos}`;
+        }
+
+        function agregarRegistroManual() {
+            if (!tiendaActual) {
+                alert('Selecciona una tienda primero');
+                return;
+            }
+
+            const horaEntrada = document.getElementById('horaEntrada').value;
+            const horaSalida = document.getElementById('horaSalida').value;
+
+            if (!horaEntrada || !horaSalida) {
+                alert('Por favor, completa las horas de entrada y salida');
+                return;
+            }
+
+            const [entradaH, entradaM] = horaEntrada.split(':');
+            const [salidaH, salidaM] = horaSalida.split(':');
+
+            const entrada = new Date();
+            entrada.setHours(parseInt(entradaH), parseInt(entradaM), 0);
+
+            const salida = new Date();
+            salida.setHours(parseInt(salidaH), parseInt(salidaM), 0);
+
+            if (salida <= entrada) {
+                alert('La hora de salida debe ser posterior a la hora de entrada');
+                return;
+            }
+
+            tiendas[tiendaActual].registros.push({
+                tipo: 'entrada',
+                timestamp: entrada.toISOString(),
+                hora: horaEntrada,
+                manual: true
+            });
+
+            tiendas[tiendaActual].registros.push({
+                tipo: 'salida',
+                timestamp: salida.toISOString(),
+                hora: horaSalida,
+                manual: true
+            });
+
+            document.getElementById('horaEntrada').value = '';
+            document.getElementById('horaSalida').value = '';
+
+            guardarTiendas();
+            actualizarUITiendas();
+        }
+
+        function registrarEntrada() {
+            if (!tiendaActual) {
+                alert('Selecciona una tienda primero');
+                return;
+            }
+
+            const ahora = new Date();
+            tiendas[tiendaActual].registros.push({
+                tipo: 'entrada',
+                timestamp: ahora.toISOString(),
+                hora: ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+                manual: false
+            });
+
+            tiempoInicio = ahora;
+            iniciarCronometro();
+            guardarTiendas();
+            actualizarUITiendas();
+        }
+
+        function registrarSalida() {
+            if (!tiendaActual || !tiempoInicio) return;
+
+            const ahora = new Date();
+            tiendas[tiendaActual].registros.push({
+                tipo: 'salida',
+                timestamp: ahora.toISOString(),
+                hora: ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+                manual: false
+            });
+
+            if (intervaloTiempo) {
+                clearInterval(intervaloTiempo);
+                intervaloTiempo = null;
+            }
+
+            tiempoInicio = null;
+            document.getElementById('tiempoTranscurrido').textContent = '00:00:00';
+            guardarTiendas();
+            actualizarUITiendas();
+        }
+
+        function iniciarCronometro() {
+            if (intervaloTiempo) clearInterval(intervaloTiempo);
+
+            intervaloTiempo = setInterval(() => {
+                if (!tiempoInicio) return;
+
+                const ahora = new Date();
+                const diferencia = ahora - tiempoInicio;
+
+                const horas = Math.floor(diferencia / 3600000);
+                const minutos = Math.floor((diferencia % 3600000) / 60000);
+                const segundos = Math.floor((diferencia % 60000) / 1000);
+
+                const tiempoFormato = `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+                document.getElementById('tiempoTranscurrido').textContent = tiempoFormato;
+            }, 1000);
+        }
+
+        function actualizarRegistroList() {
+            if (!tiendaActual) return;
+
+            const registros = tiendas[tiendaActual].registros;
+            const listElement = document.getElementById('registroList');
+
+            if (registros.length === 0) {
+                listElement.innerHTML = '<div class="empty-message">No hay registros aún</div>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < registros.length; i++) {
+                const registro = registros[i];
+                const tipo = registro.tipo === 'entrada' ? 'Entrada' : 'Salida';
+                const clase = registro.tipo === 'entrada' ? 'tipo-entrada' : 'tipo-salida';
+                const badge = registro.manual ? ' (Manual)' : '';
+
+                let duracion = '';
+                if (registro.tipo === 'salida' && i > 0) {
+                    const entradaTime = new Date(registros[i - 1].timestamp);
+                    const salidaTime = new Date(registro.timestamp);
+                    const diff = salidaTime - entradaTime;
+                    const h = Math.floor(diff / 3600000);
+                    const m = Math.floor((diff % 3600000) / 60000);
+                    duracion = ` • ${h}h ${m}min`;
+                }
+
+                html += `
+                    <div class="registro-item">
+                        <div>
+                            <span class="registro-tipo ${clase}">${tipo}${badge}</span>
+                            <span class="registro-duracion">${duracion}</span>
+                        </div>
+                        <span class="registro-time">${registro.hora}</span>
+                    </div>
+                `;
+            }
+
+            listElement.innerHTML = html;
+        }
+
+        function actualizarResumen() {
+            if (!tiendaActual) return;
+
+            const registros = tiendas[tiendaActual].registros;
+            let totalMinutos = 0;
+            let jornadasCompletadas = 0;
+
+            for (let i = 0; i < registros.length - 1; i += 2) {
+                if (registros[i].tipo === 'entrada' && registros[i + 1]?.tipo === 'salida') {
+                    const entrada = new Date(registros[i].timestamp);
+                    const salida = new Date(registros[i + 1].timestamp);
+                    totalMinutos += (salida - entrada) / 60000;
+                    jornadasCompletadas++;
+                }
+            }
+
+            const horas = Math.floor(totalMinutos / 60);
+            const minutos = Math.floor(totalMinutos % 60);
+
+            const horasNormalesTotal = jornadasCompletadas * HORAS_POR_DIA;
+            const minutosNormales = horasNormalesTotal * 60;
+
+            let horasExtrasMinutos = 0;
+            if (totalMinutos > minutosNormales) {
+                horasExtrasMinutos = totalMinutos - minutosNormales;
+            }
+
+            const horasExt = Math.floor(horasExtrasMinutos / 60);
+            const minutosExt = Math.floor(horasExtrasMinutos % 60);
+
+            document.getElementById('jornadasCompletadas').textContent = jornadasCompletadas;
+            document.getElementById('totalHoras').textContent = `${horas}:${String(minutos).padStart(2, '0')}`;
+            document.getElementById('horasNormales').textContent = `${horasNormalesTotal}:00`;
+            document.getElementById('horasExtras').textContent = `${horasExt}:${String(minutosExt).padStart(2, '0')}`;
+
+            const resumen = document.getElementById('resumen');
+            resumen.style.display = registros.length > 0 ? 'block' : 'none';
+
+            // Actualizar botones
+            const estaEntrada = registros.length > 0 && registros[registros.length - 1].tipo === 'entrada' && !registros[registros.length - 1].manual;
+            document.getElementById('btnEntrada').disabled = estaEntrada;
+            document.getElementById('btnSalida').disabled = !estaEntrada;
+        }
+
+        function guardarTiendasLocal() {
+            guardarTiendas();
+        }
+
+        function limpiarRegistros() {
+            if (!tiendaActual) return;
+
+            if (confirm('¿Estás seguro de que quieres limpiar todos los registros de ' + tiendaActual + '?')) {
+                tiendas[tiendaActual].registros = [];
+                tiempoInicio = null;
+                if (intervaloTiempo) clearInterval(intervaloTiempo);
+                document.getElementById('tiempoTranscurrido').textContent = '00:00:00';
+                guardarTiendas();
+                actualizarUITiendas();
+            }
+        }
+
+        function descargarReporte() {
+            if (!tiendaActual) {
+                alert('Selecciona una tienda primero');
+                return;
+            }
+
+            const registros = tiendas[tiendaActual].registros;
+            
+            if (registros.length === 0) {
+                alert('No hay registros para descargar');
+                return;
+            }
+
+            const hoy = new Date().toLocaleDateString('es-ES');
+            let contenido = `REPORTE DE CONTROL DE HORAS\n`;
+            contenido += `Tienda: ${tiendaActual}\n`;
+            contenido += `Fecha: ${hoy}\n\n`;
+            contenido += '='.repeat(60) + '\n\n';
+
+            let totalMinutos = 0;
+            let jornadasCompletadas = 0;
+
+            for (let i = 0; i < registros.length; i++) {
+                const registro = registros[i];
+                const tipo = registro.tipo === 'entrada' ? 'ENTRADA' : 'SALIDA';
+                const badge = registro.manual ? ' (Manual)' : '';
+                contenido += `${tipo}: ${registro.hora}${badge}\n`;
+
+                if (registro.tipo === 'salida' && i > 0 && registros[i - 1].tipo === 'entrada') {
+                    const entrada = new Date(registros[i - 1].timestamp);
+                    const salida = new Date(registro.timestamp);
+                    const diff = salida - entrada;
+                    const h = Math.floor(diff / 3600000);
+                    const m = Math.floor((diff % 3600000) / 60000);
+                    contenido += `  └─ Duración: ${h}h ${m}min\n`;
+                    totalMinutos += m + h * 60;
+                    jornadasCompletadas++;
+                }
+            }
+
+            const horasNormalesTotal = jornadasCompletadas * HORAS_POR_DIA;
+            const minutosNormales = horasNormalesTotal * 60;
+            let horasExtrasMinutos = 0;
+            if (totalMinutos > minutosNormales) {
+                horasExtrasMinutos = totalMinutos - minutosNormales;
+            }
+
+            contenido += '\n' + '='.repeat(60) + '\n\n';
+            contenido += `RESUMEN\n`;
+            contenido += `Jornadas completadas: ${jornadasCompletadas}\n`;
+            const horas = Math.floor(totalMinutos / 60);
+            const minutos = Math.floor(totalMinutos % 60);
+            contenido += `Total horas trabajadas: ${horas}h ${minutos}min\n`;
+            contenido += `Horas normales (${HORAS_POR_DIA}h/día): ${horasNormalesTotal}h\n`;
+            const horasExt = Math.floor(horasExtrasMinutos / 60);
+            const minutosExt = Math.floor(horasExtrasMinutos % 60);
+            contenido += `Horas Extras: ${horasExt}h ${minutosExt}min\n`;
+
+            const blob = new Blob([contenido], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Control_Horas_${tiendaActual.replace(/\s+/g, '_')}_${hoy.replace(/\//g, '-')}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function descargarReporteGlobal() {
+            if (Object.keys(tiendas).length === 0) {
+                alert('No hay tiendas registradas para descargar');
+                return;
+            }
+
+            const hoy = new Date().toLocaleDateString('es-ES');
+            let contenido = `REPORTE CONSOLIDADO DE CONTROL DE HORAS\n`;
+            contenido += `Fecha: ${hoy}\n`;
+            contenido += '='.repeat(70) + '\n\n';
+
+            let totalGlobalMinutos = 0;
+            let totalGlobalJornadas = 0;
+            let totalExtrasGlobalMinutos = 0;
+
+            for (let nombre in tiendas) {
+                const tienda = tiendas[nombre];
+                let totalMinutos = 0;
+                let jornadasCompletadas = 0;
+
+                contenido += `\nTIENDA: ${nombre}\n`;
+                contenido += '-'.repeat(70) + '\n\n';
+
+                for (let i = 0; i < tienda.registros.length; i++) {
+                    const registro = tienda.registros[i];
+                    const tipo = registro.tipo === 'entrada' ? 'ENTRADA' : 'SALIDA';
+                    const badge = registro.manual ? ' (Manual)' : '';
+                    contenido += `  ${tipo}: ${registro.hora}${badge}\n`;
+
+                    if (registro.tipo === 'salida' && i > 0 && tienda.registros[i - 1].tipo === 'entrada') {
+                        const entrada = new Date(tienda.registros[i - 1].timestamp);
+                        const salida = new Date(registro.timestamp);
+                        const diff = salida - entrada;
+                        const h = Math.floor(diff / 3600000);
+                        const m = Math.floor((diff % 3600000) / 60000);
+                        contenido += `    └─ Duración: ${h}h ${m}min\n`;
+                        totalMinutos += m + h * 60;
+                        jornadasCompletadas++;
+                    }
+                }
+
+                const horas = Math.floor(totalMinutos / 60);
+                const minutos = Math.floor(totalMinutos % 60);
+                const horasNormalesTotal = jornadasCompletadas * HORAS_POR_DIA;
+                const minutosNormales = horasNormalesTotal * 60;
+                let horasExtrasMinutos = 0;
+                if (totalMinutos > minutosNormales) {
+                    horasExtrasMinutos = totalMinutos - minutosNormales;
+                }
+
+                const horasExt = Math.floor(horasExtrasMinutos / 60);
+                const minutosExt = Math.floor(horasExtrasMinutos % 60);
+
+                contenido += `\n  Resumen:\n`;
+                contenido += `    Jornadas: ${jornadasCompletadas}\n`;
+                contenido += `    Total horas: ${horas}h ${minutos}min\n`;
+                contenido += `    Horas normales: ${horasNormalesTotal}h\n`;
+                contenido += `    Horas Extras: ${horasExt}h ${minutosExt}min\n\n`;
+
+                totalGlobalMinutos += totalMinutos;
+                totalGlobalJornadas += jornadasCompletadas;
+                totalExtrasGlobalMinutos += horasExtrasMinutos;
+            }
+
+            // Total consolidado
+            contenido += '='.repeat(70) + '\n\n';
+            contenido += `TOTAL CONSOLIDADO\n`;
+            contenido += '='.repeat(70) + '\n';
+            
+            const horasGlobal = Math.floor(totalGlobalMinutos / 60);
+            const minutosGlobal = Math.floor(totalGlobalMinutos % 60);
+            const horasExtrasGlobal = Math.floor(totalExtrasGlobalMinutos / 60);
+            const minutosExtrasGlobal = Math.floor(totalExtrasGlobalMinutos % 60);
+            const horasNormalesGlobal = totalGlobalJornadas * HORAS_POR_DIA;
+
+            contenido += `Tiendas registradas: ${Object.keys(tiendas).length}\n`;
+            contenido += `Jornadas totales: ${totalGlobalJornadas}\n`;
+            contenido += `Total horas trabajadas: ${horasGlobal}h ${minutosGlobal}min\n`;
+            contenido += `Horas normales: ${horasNormalesGlobal}h\n`;
+            contenido += `TOTAL HORAS EXTRAS: ${horasExtrasGlobal}h ${minutosExtrasGlobal}min\n`;
+
+            const blob = new Blob([contenido], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Control_Horas_Consolidado_${hoy.replace(/\//g, '-')}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function limpiarTodoRegistros() {
+            if (confirm('⚠️ ¿Estás seguro de que quieres BORRAR TODOS los registros de TODAS las tiendas? Esta acción no se puede deshacer.')) {
+                tiendas = {};
+                tiendaActual = null;
+                tiempoInicio = null;
+                if (intervaloTiempo) clearInterval(intervaloTiempo);
+                document.getElementById('tiempoTranscurrido').textContent = '00:00:00';
+                guardarTiendas();
+                actualizarUITiendas();
+            }
+        }
+
+        // Iniciar aplicación
+        init();
+    </script>
+</body>
+</html>
